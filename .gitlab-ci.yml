@@ -7,7 +7,6 @@ variables:
   DOCKER_IMAGE: "ghcr.io/nehal456/real-devops-project"
   IMAGE_TAG: "gitlab-$CI_COMMIT_SHORT_SHA"
 
-# GitLab's built-in SAST + Secret Detection templates
 include:
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/Secret-Detection.gitlab-ci.yml
@@ -42,9 +41,9 @@ deploy_marker:
   stage: deploy
   image: alpine:3.19
   script:
-    - echo "=== Deploy stage ==="
-    - echo "Would run: kubectl set image deployment/devops-app devops-app=$DOCKER_IMAGE:$IMAGE_TAG"
-    - echo "ArgoCD watches the GitOps repo and syncs"
+    - 'echo "=== Deploy stage ==="'
+    - 'echo "Would run: kubectl set image deployment/devops-app devops-app=$DOCKER_IMAGE:$IMAGE_TAG"'
+    - 'echo "ArgoCD watches the GitOps repo and syncs"'
   environment:
     name: production
   rules:
