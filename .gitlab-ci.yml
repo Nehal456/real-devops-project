@@ -1,0 +1,52 @@
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  DOCKER_IMAGE: "ghcr.io/nehal456/real-devops-project"
+  IMAGE_TAG: "gitlab-$CI_COMMIT_SHORT_SHA"
+
+# GitLab's built-in SAST + Secret Detection templates
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
+run_tests:
+  stage: test
+  image: python:3.9-slim
+  script:
+    - echo "=== Test stage ==="
+    - python --version
+    - pip install --quiet --disable-pip-version-check -r requirements.txt
+    - python -m py_compile app.py
+    - echo "Syntax check passed"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+build_image:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - echo "=== Build stage ==="
+    - docker build -t $DOCKER_IMAGE:$IMAGE_TAG .
+    - docker images
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy_marker:
+  stage: deploy
+  image: alpine:3.19
+  script:
+    - echo "=== Deploy stage ==="
+    - echo "Would run: kubectl set image deployment/devops-app devops-app=$DOCKER_IMAGE:$IMAGE_TAG"
+    - echo "ArgoCD watches the GitOps repo and syncs"
+  environment:
+    name: production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
