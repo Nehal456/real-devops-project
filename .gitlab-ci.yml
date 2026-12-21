@@ -1,36 +1,8 @@
 stages:
   - test
-  - build
-  - deploy
 
-run_tests:
+hello:
   stage: test
-  image: python:3.9-slim
-  script:
-    - echo "Running test stage"
-    - python --version
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-
-build_image:
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-  script:
-    - echo "Building image"
-    - docker build -t my-image:test .
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-
-deploy_marker:
-  stage: deploy
   image: alpine:3.19
   script:
-    - echo "Deploy stage"
-    - echo "Deployment handled by GitOps"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
+    - echo "GitLab CI works"
