@@ -6,3 +6,12 @@ hello:
   image: alpine:3.19
   script:
     - echo "GitLab CI works"
+
+run_tests:
+  stage: test
+  image: python:3.9-slim
+  script:
+    - python --version
+    - python -m py_compile app.py
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
